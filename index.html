@@ -127,6 +127,17 @@
       </div>
       <div class="chart-scroll"><svg id="inventoryChart" role="img" aria-label="各型号仓库、在途和项目锁定数量堆叠柱状图"></svg></div>
     </section>
+    <section id="turnover">
+      <h2>库存周转率（月度）</h2>
+      <p class="section-note">数量口径（台数）：<strong>库存周转次数 = 销售出库台数 ÷ 平均库存</strong>。销售出库已剔除换货／售后补发／退回工厂（非销售 3 台）与沙面 62 台直发过账；统计期取最近 3 个完整自然月，<strong>每月 1 日重算更新</strong>。</p>
+      <div class="kpis" id="turnoverKpis" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      <div class="chart-scroll"><svg id="turnoverChart" role="img" aria-label="分型号库存可售月数横向条形图"></svg></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>型号</th><th>匹数｜机型</th><th class="number">近 3 月销量</th><th class="number">月均销量</th><th class="number">当前库存</th><th class="number">可售月数</th><th>判读</th></tr></thead>
+        <tbody id="turnoverRows"></tbody>
+      </table></div>
+      <p class="section-note" style="margin:12px 0 0"><strong>数据来源与口径：</strong>由本页 <code>ioRecords</code> 出入库流水（逐笔可回溯）与 <code>models</code> 当前库存同源派生。可售月数 = 当前库存 ÷ 月均销量（近 3 月销量 ÷ 3），月均销量为 0 记「零出库」；整体周转天数 = 平均库存 ÷ 月均销量 × 30。</p>
+    </section>
     <section>
       <h2>项目锁定</h2>
       <p class="section-note">仅登记已被具体项目占用、不能再对外调配的数量。</p>
@@ -290,6 +301,7 @@
     </section>
     <section id="update-log">
       <h2>数据截止与更新记录（完整）</h2>
+<p class="section-note"><strong>2026-12-04 11:40（新增 · 库存周转率月度区块）</strong> ｜ 用户指令「数据和图表在看板补充，每月计算更新一次」→ 在「各型号库存对比」之后新增「库存周转率（月度）」区块：4 张 KPI 卡（年化周转 1.7 次/年、周转天数 209 天、月均销量 24 台、死库 35 台）＋分型号可售月数横向条形图＋逐型号周转率表。口径＝数量口径（台数），销售出库剔除换货／售后补发／退回工厂（非销售 3 台）与沙面 62 台直发过账；统计期 2026-09 ~ 2026-11，数据由 <code>const turnover</code> 常量承载、<strong>每月 1 日重算更新</strong>（本区块与 <code>models</code>／<code>ioRecords</code> 同源派生，<strong>不影响库存勾稽，库存数字零变动</strong>）。</p>
 <p class="section-note"><strong>复核：2026-12-03 18:05（每日刷新·只读轮）★ 有实质变化——茂名市生态环境局 <code>YLGS-26110691</code> 1 套出库交付</strong> ｜ <strong>基线 151／0／0／7／144 → 150／0／0／6／144（仓库／在途／检测冻结／锁定／可用），缺口 0 个型号</strong>：共享盘 <code>/Volumes/财务共享</code> 直见（未执行挂载动作）；全程只读、<code>msoffcrypto</code> 内存解密、口令只在内存、<strong>零临时解密文件</strong>。① <strong>源表换版且解密体内层变化</strong>——指定外仓表 <code>26年库存管理表 -一凌.xlsx</code> mtime <strong>2026-12-03 16:27</strong>／<strong>16,982,528 B</strong>／源 sha256 <code>0eb56956…</code>／md5 <code>c6a156be…</code>／<strong>解密体 16,845,887 B／sha256 <code>88c568fa…</code>／6 sheet</strong>（上版 12-01 12:38／<code>e5746460…</code>／<code>f65a55a2…</code>／<code>a2d4d06d…</code>／16,845,704 B）；凯尔仓<strong>新增「2026-12-3（出）」列</strong>。② <strong>全量亲核</strong>：凯尔仓 14 个业务行复算 <strong>14/14 OK</strong>、内机可用 <strong>300 台＝150 套</strong>（21／41／30／10／7／16／25）、内外机 <strong>7 对逐对相等</strong>、破损与调整列全空；「凯尔核对」14 行期末与良品逐型号相等；出库明细 <strong>50 条止 2026-12-03</strong>，新增末两行＝<code>YLGS-26110691</code>｜G860E 2P 内外机各 1｜序列 <strong>46359</strong>；套机型号 7 项全映射。③ <strong>出库归属</strong>：<code>YLGS-26110691</code> ＝茂名市生态环境局（看板已锁定 1 套，同型号同数量）→ 按 §一「货出库即同扣仓库并释放锁定」：<strong>G860E 2P 仓库 31→30、锁定 3→2、锁后可用 28 不变</strong>；全库 <strong>仓库 151→150、锁定 7→6、可用 144 不变</strong>，在途 0／检测冻结 0 不动、缺口仍 0；该行已移入「已归档」区。④ <strong>合同签署件成立</strong>：<code>2026-12-01_茂名市生态环境局_YLGS-26110691（签署件终）.pdf</code>（<strong>3,870,211 B／md5 <code>03acad06…</code></strong>，2 页彩色扫描<strong>无文字层</strong>→ <code>pymupdf</code> 逐页渲染目视）＝甲方红圆章＋乙方红圆章齐备、两页双方骑缝章齐、<strong>签订日期手写 2026 年 12 月 1 日</strong>；共享盘 <code>蔡阳/11/YLGS-26110691.pdf</code>（12-03 16:24／3,870,381 B／md5 <code>52003b3b…</code>）为同日另一份扫描，非逐字节同件。⑤ <strong>同日出库有第二笔、去向待核</strong>：G860E 2P 本日合计 <strong>−2</strong>（内机 −51 累计），出库明细仅 1 组带合同号 → 另 1 台无独立单据行；同日广州体育职业技术学院 12-03 出台设备／辅材验收记录两张<strong>均为我方空白待签稿</strong>（无印章、无日期、甲方项目负责人栏空、节点 <code>I 交付</code> 仍 ○）→ 按 <code>DEC-20261123-04</code>「不能仅凭验收记录文件存在推定已交付」，<strong>体职院 2 套锁定暂不释放、不计推定</strong>，已在 <code>.agent/Next-Actions.md</code> 立 P0 待核。⑥ <strong>四处同绿</strong>：KPI 150·0·0·6·144 ＝ <code>models</code> 有效 7 行合计 ＝ <code>ioRecords</code> 结存 ＝ 源表 150；<strong>锁后逐型号 21／39／28／25／15／10／6 无负值</strong>、缺口 0；<strong>锁定三查相等</strong>（<code>models</code> 6 ＝ 说明条「当前锁定合计 6 套」＝ 活动明细 4 行合计 6 套〔G860E 2 ＋ G117U 1.5P 2 ＋ G888J 1 ＋ G872C 3P 1〕）。⑦ <strong>合同两处 → 新锁 0／释放 0</strong>：共享盘 <code>AB一凌海信合同资料/</code> <strong>31 件</strong>，12-02 后新增 2 件＝上件签署件（已锁已出库）＋<code>YLGS-26110677辅材结算单_茂名市民政局.xlsx</code>（12-03 15:26，已交付单结算附件、不触锁货）；本地 <code>客户项目/*/03_合同/</code> <strong>61 件</strong>，12-03 新增 4 件＝体职院 <code>YLGS-26110710</code> 正文 docx＋客户律师修订来件（均 <code>word/media</code>=0、签订日期空白，该单 2 套已于 11-30 锁入，<strong>不重复锁</strong>）、暨南大学「已填版」docx（<code>word/media</code>=0、甲方使用单位仍占位 <code>*********</code>、日期空白 → 我方草稿，<strong>未中标不锁货</strong>）、上述生态环境局签署件。⑧ <strong>工序递进自检（DEC-20261123-04）</strong>：生态环境局「已签署＋已出库」而安装／验收／开票未发生 → 链上正常位置，无滞后项；其余 4 单（体职院 2＋开发区 2＋开发区 11-05 1＋茂名民政局第二单 1）无新签收／安装／开票凭证 → 无滞后项。⑨ <strong>发布</strong>：<code>zsh scripts/publish_inventory_dashboard_public.sh</code>，核本地 vs 线上 SHA-256。</p>
       <p class="section-note"><strong>复核：2026-12-01 18:05（每日刷新·只读轮）</strong> ｜ <strong>本轮库存数字零变化，基线维持 151／0／0／7／144（仓库／在途／检测冻结／锁定／可用），缺口 0 个型号</strong>：共享盘 <code>/Volumes/财务共享</code> 直见（未执行挂载动作）；全程只读、<code>msoffcrypto</code> 内存解密、口令只在内存、<strong>零临时解密文件</strong>。① <strong>源表「外层内层双双变化、业务不动」</strong>——指定外仓表 <code>26年库存管理表 -一凌.xlsx</code> mtime <strong>2026-12-01 12:38:48</strong>／<strong>16,982,016 B</strong>／源 md5 <code>f65a55a2…</code>／<strong>解密体 <code>a2d4d06d…</code>／16,845,704 B／6 sheet</strong>（上版 11-30 17:58:37／md5 <code>bcef9ecd…</code>／<code>9cee5cd1…</code>）→ 属文件被重新保存，<strong>凯尔仓表头仍止「2026-11-25（出）」／「2026-10-30（入）」，无 11-26～12-01 出入库列</strong>。② <strong>全量亲核</strong>：凯尔仓 14 个业务行复算 <strong>14/14 OK</strong>、内机可用 <strong>302 台＝151 套</strong>（21／41／31／10／7／16／25）、内外机 <strong>7 对按「套机型号」逐对相等</strong>、破损与调整列全空；「凯尔核对」14 行期末与良品<strong>逐型号相等</strong>；出库明细 <strong>48 条止 2026-11-25</strong>、<strong>最大序列仍 46351</strong>（上版同值，11-26～12-01 零新增）；套机型号 7 项全映射。③ <strong>干扰件证伪</strong>：同目录 <code>12月份库存管理表.xlsx</code>（12-01 13:47、37,053,952 B）用口令<strong>实际解密</strong>＝<strong>20 sheet 全品牌总表</strong>（凯尔仓／安得仓／安得系统／分销数据…），我方 6 个型号系列串 <strong>0 命中</strong> → 按 §五-1 不采信，非换月改名。④ <strong>四处同绿</strong>：KPI 151·0·0·7·144 ＝ <code>models</code> 有效 7 行合计 ＝ <code>ioRecords</code> 结存（<strong>入 288 − 出 137 ＝ 151</strong>，34 条逐型号差 <strong>恒为 0</strong>）＝ 源表 151；<strong>锁后逐型号 21／39／28／25／15／10／6 无负值</strong>、缺口 0；<strong>锁定三查相等</strong>（<code>models</code> 7 ＝ 说明条「当前锁定合计 7 套」＝ 活动明细 4 行合计 7 套〔G860E 3 ＋ G117U 1.5P 2 ＋ G888J 1 ＋ G872C 3P 1〕）。⑤ <strong>合同两处 → 新锁 0／释放 0</strong>：共享盘 <code>AB一凌海信合同资料/</code> <strong>29 件</strong>、<code>-newermt 11-30 12:00</code> <strong>0 命中</strong>；本地 <code>客户项目/*/03_合同/</code> <strong>68 件</strong>，12-01 唯一新增＝茂名民政局第二单 PDF（<code>word/media</code> 计数 0、4 页纯文字<strong>无签章</strong>、签订日期空白）→ 该单 17:52 轮已按 <code>DEC-20261021-01</code> 锁 1 套，<strong>不重复锁</strong>。⑥ <strong>工序递进自检（DEC-20261123-04）</strong>：7 套锁定单均无签收／安装／开票／回款凭证 → <strong>无滞后项</strong>。⑦ <strong>发布</strong>：本轮唯一改动＝<strong>修复「数据来源」区一处断裂的 <code>&lt;li&gt;</code></strong>（17:52 轮插入茂名来源行时误截断 B2B 订单来源行、其尾段粘连至茂名行末；已按原文复原，数字零变动）；<code>models</code>／<code>ioRecords</code>／KPI 均未动，重发后核本地 vs 线上 SHA-256。</p>
       <p class="section-note"><strong>复核：2026-12-01 17:52（锁货轮 · 茂名市民政局第二单）★ 仓库 151 不变、锁定 6→7、可用 145→144、在途 0／检测冻结 0 不变、缺口仍 0 型号</strong> ｜ 源表 <code>26年库存管理表 -一凌.xlsx</code> 仍为 <strong>2026-11-25 14:10 版</strong>（与 11-25 18:05 起各轮全等，<strong>连续第 11 轮零变化</strong>，本轮<b>未读共享盘</b>、只做锁货与文案）。本轮唯一变动＝<strong>茂名市民政局第二单按 <code>DEC-20261021-01</code> 锁 1 套</strong>：<code>YLGS-26110677-2</code>（合同文本 2026-12-01 归档、未签章）→ <code>KFR-72LW/G872C-X2</code> <strong>locked 0→1</strong>、锁后可用 <strong>7→6</strong>、仓库 7 不变；全库锁定 <strong>6→7</strong>、可用 <strong>145→144</strong>。同一客户的<b>第一单</b> <code>YLGS-26110677</code> 1 套已于 <strong>2026-11-25 出库交付</strong>（凯尔序列 46352，仓库 8→7、锁定 1→0），本轮据此订正项目节点表 r42 的 <code>I 发货交付</code> ○→√（原记「未发货、交货截止 12-01」作废）。两单为<b>独立成交</b>，按「多单客户分单次」分别锁定与结算，不合并合计。</p>
@@ -1010,6 +1022,67 @@
       });
     };
     renderInventoryChart();
+
+    // ===== 库存周转率（月度，2026-12-04 新增）=====
+    // 口径（数量口径，台数）：销售出库 = ioRecords 中 dir='out' 且剔除「换货出库／售后补发／退回工厂」（非销售 3 台）与沙面 62 台直发过账（KFR-72GW/G860U-X1 qty=62，10-30 原直发改入仓、11-13 出库）。
+    // 每月 1 日重算：统计期 = 最近 3 个完整自然月；月均销量 = 销售出库台数 ÷ 3；可售月数 = 当前库存 ÷ 月均销量（销量 0 记 null＝零出库）；周转天数 = 平均库存 ÷ 月均销量 × 30。
+    const turnover = {
+      updated: '2026-12-03', period: '2026-09 ~ 2026-11',
+      annualTurnover: 1.7, turnoverDays: 209, avgMonthlySales: 24, avgInventory: 167, deadStock: 35,
+      models: [
+        { model: 'G860E 2P', hp: '2P', type: '挂机', sales: 47, avgMonthly: 15.7, stock: 30, months: 1.9, verdict: '主力 · 快见底' },
+        { model: 'G888J 3P柜', hp: '3P', type: '柜机', sales: 9, avgMonthly: 3.0, stock: 16, months: 5.3, verdict: '正常' },
+        { model: 'G872C 3P柜', hp: '3P', type: '柜机', sales: 3, avgMonthly: 1.0, stock: 7, months: 7.0, verdict: '偏慢' },
+        { model: 'G117U 1.5P', hp: '1.5P', type: '挂机', sales: 9, avgMonthly: 3.0, stock: 41, months: 13.7, verdict: '慢' },
+        { model: 'G117U 1P', hp: '1P', type: '挂机', sales: 4, avgMonthly: 1.3, stock: 21, months: 15.8, verdict: '滞销' },
+        { model: 'G872C 2P柜', hp: '2P', type: '柜机', sales: 0, avgMonthly: 0, stock: 10, months: null, verdict: '死库 · 零出库' },
+        { model: 'G860U 3P', hp: '3P', type: '挂机', sales: 0, avgMonthly: 0, stock: 25, months: null, verdict: '死库 · 零出库' }
+      ]
+    };
+    const renderTurnover = () => {
+      document.getElementById('turnoverKpis').innerHTML = [
+        ['年化周转', turnover.annualTurnover + ' 次/年', '数量口径库存周转次数'],
+        ['周转天数', turnover.turnoverDays + ' 天', '约 7 个月周转一次'],
+        ['月均销量', turnover.avgMonthlySales + ' 台', turnover.period],
+        ['死库', turnover.deadStock + ' 台', '零出库 · 占库存 23%']
+      ].map(([t, v, h]) => `<article class="card"><h2>${t}</h2><p class="metric">${v}</p><small>${h}</small></article>`).join('');
+      document.getElementById('turnoverRows').innerHTML = turnover.models.map((m) => {
+        const months = m.months == null ? '<span style="color:#5f5e5a">零出库</span>' : m.months.toFixed(1);
+        return `<tr><td>${m.model}</td><td>${m.hp}｜${m.type}</td><td class="number">${m.sales}</td><td class="number">${m.avgMonthly}</td><td class="number">${m.stock}</td><td class="number">${months}</td><td>${m.verdict}</td></tr>`;
+      }).join('');
+      const svg = document.getElementById('turnoverChart');
+      const ns = 'http://www.w3.org/2000/svg';
+      const W = 680, left = 120, barArea = 440, topPad = 16, rowH = 36, bottomPad = 42;
+      const H = topPad + turnover.models.length * rowH + bottomPad;
+      const xMax = 20;
+      const px = (v) => left + (v / xMax) * barArea;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.replaceChildren();
+      const append = (tag, attrs = {}, text = '') => {
+        const el = document.createElementNS(ns, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        if (text) el.textContent = text;
+        svg.appendChild(el);
+        return el;
+      };
+      for (let t = 0; t <= xMax; t += 5) {
+        append('line', { x1: px(t), y1: topPad, x2: px(t), y2: topPad + turnover.models.length * rowH, class: 'chart-grid' });
+        append('text', { x: px(t), y: H - 18, 'text-anchor': 'middle', class: 'chart-label' }, t + '月');
+      }
+      turnover.models.forEach((m, i) => {
+        const cy = topPad + i * rowH + rowH / 2;
+        append('text', { x: left - 8, y: cy + 4, 'text-anchor': 'end', class: 'chart-label', fill: '#102a43' }, m.model);
+        if (m.months == null) {
+          append('rect', { x: left, y: cy - 7, width: barArea, height: 14, fill: 'none', stroke: '#888780', 'stroke-dasharray': '4 4', rx: 3 });
+          append('text', { x: left + barArea + 8, y: cy + 4, 'text-anchor': 'start', class: 'chart-label', fill: '#5f5e5a' }, '零出库');
+        } else {
+          const color = m.months < 3 ? '#b42318' : (m.months <= 9 ? '#1f7a5c' : '#888780');
+          append('rect', { x: left, y: cy - 9, width: Math.max(px(m.months) - left, 8), height: 18, fill: color, rx: 3 });
+          append('text', { x: px(m.months) + 6, y: cy + 4, 'text-anchor': 'start', class: 'chart-label', fill: color, 'font-weight': '700' }, m.months.toFixed(1) + ' 月');
+        }
+      });
+    };
+    renderTurnover();
   </script>
 </body>
 </html>
