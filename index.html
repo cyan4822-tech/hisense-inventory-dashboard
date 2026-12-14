@@ -104,12 +104,44 @@
     .source-list { margin:8px 0 0; padding-left:20px; }
     @media (max-width:850px) { .kpis,.grid-two { grid-template-columns:1fr 1fr; } header { padding:24px; } }
     @media (max-width:560px) { main { padding:18px 12px 36px; } .kpis,.grid-two { grid-template-columns:1fr; } section { padding:16px; } h1 { font-size:25px; } }
+      .checkline{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;background:#fff;color:#264863;padding:12px 15px;margin:14px 0;border-radius:10px;font-size:14px;line-height:1.55}
+    .checkline b{color:var(--tone,#9b281e)}
+    .checkline b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
+    .checkline small{font-size:13px;color:#495f72}
   </style>
 </head>
 <body>
   <main>
     <header>
       <h1>一凌库存状态看板</h1>
+      <div class="checkline" id="stock-check" data-checked="2026-12-12T18:05:00+08:00" data-pending="1" role="status">
+        <b>核验状态待确认</b><span></span><small>仅供参考，确认供货或锁货前须重新核实。</small>
+      </div>
+      <script>
+      (() => {
+        const bar = document.getElementById('stock-check');
+        const last = Date.parse(bar.dataset.checked);
+        const beijing = t => new Date(t + 28800000).toISOString().slice(0,16).replace('T',' ');
+        function refresh() {
+          const now = Date.now(), hours = (now-last)/3600000;
+          const valid = Number.isFinite(last) && hours >= 0;
+          const pending = bar.dataset.pending !== '0';
+          const [label,color] = !valid ? ['核验时间异常','#a32121']
+            : hours >= 48 ? ['超过 48 小时未核验','#a32121']
+            : hours >= 24 ? ['数据滞后','#a74608']
+            : pending || beijing(now).slice(0,10)!==beijing(last).slice(0,10) ? ['待刷新','#875f00']
+            : ['今日已核验','#096544'];
+          bar.style.setProperty('--tone',color);
+          bar.querySelector('b').textContent = label;
+          bar.querySelector('span').textContent = valid ? '上次核验通过 '+beijing(last)+'（北京时间）' : '';
+          bar.querySelector('small').textContent = label==='今日已核验' ? '供货、锁货仍需查验最新库存。'
+            : (pending ? '新版库存待核。' : '')+'仅供参考，请勿据此确认供货或锁货。';
+        }
+        refresh();
+        setInterval(refresh,60000);
+        document.addEventListener('visibilitychange',refresh);
+      })();
+      </script>
       <p class="sub"><strong>数据截止：2026-12-11 11:25（出库 3 套已落账：广东简易建筑科技有限公司 <code>YLGS-26120720</code> G117U 1P ×2 ＋ G888J 3P ×1，凯尔序列 46367 → 仓库同扣、锁定全额释放，全库项目锁定归零）</strong>　｜　仓库 <strong>141</strong> · 在途 <strong>0</strong> · 检测冻结 <strong>0</strong> · 锁定 <strong>0</strong> · <strong>可用 141</strong> · 缺口 <strong>0</strong> 型号　｜　<a class="log-link" href="#update-log">↓ 完整记录（页尾）</a></p>
     </header>
 
